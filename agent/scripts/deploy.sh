@@ -16,8 +16,8 @@ fi
 
 echo "==> ensuring workspace mount at $WORKSPACE_DIR"
 mkdir -p "$WORKSPACE_DIR"
-# Keep voice files synced to workspace so the brain can read them.
-for f in SOUL.md AGENTS.md README.md; do
+# Copy SOUL.md and AGENTS.md into the workspace so load_persona can read them.
+for f in SOUL.md AGENTS.md; do
   cp "$REPO_DIR/$f" "$WORKSPACE_DIR/$f" 2>/dev/null || true
 done
 
@@ -30,7 +30,6 @@ if [ ! -f .env ]; then
 fi
 
 echo "==> building + starting containers"
-docker compose pull || true
 docker compose up -d --build
 
 echo "==> health check"

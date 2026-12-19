@@ -1,11 +1,9 @@
 """Fetch a skill bundle from Supabase Storage.
 
 A "skill" is a tarball: SKILL.md + scripts + references.
-We pull it, verify the manifest, stage to a tmp dir, return the path.
+We pull it, stage to a tmp dir, return the path.
 """
-import asyncio
 import hashlib
-import json
 import os
 import tarfile
 import tempfile
@@ -16,7 +14,6 @@ import httpx
 
 SUPABASE_URL = os.environ["SUPABASE_URL"]
 SUPABASE_SERVICE_KEY = os.environ["SUPABASE_SERVICE_KEY"]
-SKILLS_BUCKET = os.environ.get("SKILLS_BUCKET", "skills")
 STAGE_DIR = Path(os.environ.get("STAGE_DIR", "/tmp/solidstate-skills"))
 STAGE_DIR.mkdir(parents=True, exist_ok=True)
 

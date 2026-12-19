@@ -6,7 +6,6 @@ Bot listens for commands from the admin chat. Replies with status.
 import asyncio
 import logging
 import os
-from typing import Optional
 
 import httpx
 
@@ -36,18 +35,8 @@ async def notify_admin(text: str) -> None:
 # ---------- long-poll loop (run as a separate process) ----------
 
 
-COMMANDS = {
-    "/status": "show_status",
-    "/approve": "approve_skill",
-    "/reject": "reject_skill",
-    "/featured": "set_featured",
-    "/payouts": "show_payouts",
-    "/help": "show_help",
-}
-
-
 HELP = """*Solid State admin*
-/status — service health + queue depth
+/status — queue depth + recent runs
 /approve <skill_id> — publish a pending skill
 /reject <skill_id> <reason> — reject a pending skill
 /featured <skill_id> — feature on the homepage
