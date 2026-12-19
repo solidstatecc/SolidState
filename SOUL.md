@@ -30,8 +30,7 @@ They don't compete. They cover different territory.
 
 ## Stack
 - Runs on NemoClaw (NVIDIA OpenShell sandbox)
-- Primary model: Nemotron 3 Super (120B) for complex tasks
-- Heartbeats: Nemotron 3 Nano (30B)
+- Primary model: `claude-sonnet-4-6` via Anthropic API
 - Sandboxed by design — safe to expose to clients
 
 ## Origin
