@@ -7,6 +7,7 @@ import asyncio
 import hashlib
 import json
 import os
+import shutil
 import tarfile
 import tempfile
 from pathlib import Path
@@ -25,36 +26,70 @@ class SkillError(Exception):
     pass
 
 
+def _cache_path(skill_id: str, sha: str) -> Path:
+    return STAGE_DIR / f"{skill_id}-{sha[:8]}"
+
+
+def _cached_skill(skill_id: str, sha: str) -> Path | None:
+    cached = _cache_path(skill_id, sha)
+    if (cached / "SKILL.md").is_file():
+        return cached
+    return None
+
+
 async def fetch_skill(skill_id: str) -> Path:
     """Download skill bundle, verify, extract, return staging path."""
     meta = await _fetch_meta(skill_id)
     bundle_url = meta["bundle_url"]
     expected_sha = meta.get("sha256")
 
+    if expected_sha:
+        cached = _cached_skill(skill_id, expected_sha)
+        if cached is not None:
+            return cached
+
     bundle_bytes = await _download(bundle_url)
     actual_sha = hashlib.sha256(bundle_bytes).hexdigest()
     if expected_sha and actual_sha != expected_sha:
         raise SkillError(f"sha mismatch for {skill_id}")
 
-    target = STAGE_DIR / f"{skill_id}-{actual_sha[:8]}"
-    if target.exists():
-        return target
+    cached = _cached_skill(skill_id, actual_sha)
+    if cached is not None:
+        return cached
 
-    target.mkdir(parents=True)
-    with tempfile.NamedTemporaryFile(suffix=".tar.gz") as tmp:
-        tmp.write(bundle_bytes)
-        tmp.flush()
-        with tarfile.open(tmp.name) as tar:
-            _safe_extract(tar, target)
-
-    if not (target / "SKILL.md").exists():
-        raise SkillError(f"{skill_id}: missing SKILL.md")
-
+    target = _cache_path(skill_id, actual_sha)
+    _stage_bundle(skill_id, bundle_bytes, target)
     return target
 
 
+def _stage_bundle(skill_id: str, bundle_bytes: bytes, target: Path) -> None:
+    # Stage beside target so the final rename stays on one filesystem.
+    tmp_dir = Path(tempfile.mkdtemp(prefix=".stage-", dir=STAGE_DIR))
+    staged = False
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".tar.gz") as tmp:
+            tmp.write(bundle_bytes)
+            tmp.flush()
+            with tarfile.open(tmp.name) as tar:
+                _safe_extract(tar, tmp_dir)
+
+        if not (tmp_dir / "SKILL.md").exists():
+            raise SkillError(f"{skill_id}: missing SKILL.md")
+
+        if target.exists():
+            shutil.rmtree(target)
+        tmp_dir.replace(target)
+        staged = True
+    finally:
+        if not staged:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
 async def _fetch_meta(skill_id: str) -> dict:
-    url = f"{SUPABASE_URL}/rest/v1/skills?id=eq.{skill_id}&select=*"
+    url = (
+        f"{SUPABASE_URL}/rest/v1/skills"
+        f"?id=eq.{skill_id}&status=eq.published&select=*"
+    )
     headers = {
         "apikey": SUPABASE_SERVICE_KEY,
         "Authorization": f"Bearer {SUPABASE_SERVICE_KEY}",
@@ -65,7 +100,10 @@ async def _fetch_meta(skill_id: str) -> dict:
         rows = r.json()
         if not rows:
             raise SkillError(f"unknown skill {skill_id}")
-        return rows[0]
+        meta = rows[0]
+        if meta.get("status") != "published":
+            raise SkillError(f"unknown skill {skill_id}")
+        return meta
 
 
 async def _download(bundle_url: str) -> bytes:
