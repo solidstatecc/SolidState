@@ -22,10 +22,13 @@ Telegram ← Admin commands and run reports
 
 ```
 agent/
-├── api/          FastAPI app — webhook + run endpoints
-├── runner/       Skill loader + NemoClaw sandbox runner
-├── admin/        Telegram bot — /approve, /reject, /status, /featured
-├── db/           Supabase REST client
+├── api/              FastAPI app — webhook + run endpoints
+├── runner/           Skill loader + NemoClaw sandbox runner
+├── admin/            Telegram bot — /approve, /reject, /status, /featured
+├── db/               Supabase REST client
+├── tests/            pytest suite
+├── scripts/deploy.sh Hostinger pull, rebuild, health check
+├── brain.py          Telegram conversational loop (`claude-sonnet-4-6`)
 ├── Dockerfile
 ├── docker-compose.yml
 └── .env.example
@@ -64,8 +67,8 @@ That's it. Anything else (scripts, references, prompts) lives alongside.
 ## Deploy on Hostinger
 
 ```bash
-git clone git@github.com:solidstatecc/solidstate.cc.git ~/solidstate
-cd ~/solidstate/agent
+git clone git@github.com:solidstatecc/SolidState.git /root/SolidState
+cd /root/SolidState/agent
 cp .env.example .env
 nano .env   # fill in all four sections
 
