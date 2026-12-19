@@ -22,6 +22,8 @@ from typing import Any
 import anthropic
 import httpx
 
+from .admin.telegram import dispatch_admin
+
 
 log = logging.getLogger("solidstate.brain")
 
@@ -240,9 +242,16 @@ async def _handle(upd: dict, c: httpx.AsyncClient) -> None:
         return
 
     user_text = msg["text"]
+    admin_reply = await dispatch_admin(user_text)
+    if admin_reply is not None:
+        await _send(c, chat_id, admin_reply)
+        return
     if user_text.startswith("/reset"):
         _history.pop(chat_id, None)
         await _send(c, chat_id, "history cleared.")
+        return
+    if user_text.startswith("/"):
+        await _send(c, chat_id, "unknown command. /help")
         return
 
     await _send_typing(c, chat_id)
