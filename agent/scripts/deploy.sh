@@ -41,5 +41,5 @@ curl -fsS http://localhost:8000/health && echo "" || {
   exit 1
 }
 
-echo "==> done. brain + api + telegram running."
+echo "==> done. brain + api running."
 docker compose ps

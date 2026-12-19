@@ -24,7 +24,7 @@ Telegram ← Admin commands and run reports
 agent/
 ├── api/          FastAPI app — webhook + run endpoints
 ├── runner/       Skill loader + NemoClaw sandbox runner
-├── admin/        Telegram bot — /approve, /reject, /status, /featured
+├── admin/        Telegram notify + admin commands (/approve, /reject, /status)
 ├── db/           Supabase REST client
 ├── Dockerfile
 ├── docker-compose.yml
@@ -108,7 +108,7 @@ await fetch(`${process.env.AGENT_URL}/webhook/payment`, {
 
 ## Telegram admin
 
-DM your bot. Commands:
+DM your bot. The brain process polls Telegram and handles both chat and admin commands:
 
 ```
 /status
@@ -117,6 +117,7 @@ DM your bot. Commands:
 /featured <skill_id>
 /payouts
 /help
+/reset
 ```
 
 Set `TELEGRAM_ADMIN_CHAT_ID` to lock the bot to your chat. Anyone else gets ignored.
