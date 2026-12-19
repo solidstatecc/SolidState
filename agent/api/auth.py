@@ -3,7 +3,7 @@ import hmac
 import hashlib
 import os
 import time
-from fastapi import Header, HTTPException
+from fastapi import HTTPException
 
 
 WEBHOOK_SECRET = os.environ["WEBHOOK_SECRET"]
@@ -12,8 +12,8 @@ MAX_SKEW_SECONDS = 300
 
 def verify_signature(
     body: bytes,
-    x_signature: str = Header(...),
-    x_timestamp: str = Header(...),
+    x_signature: str,
+    x_timestamp: str,
 ) -> None:
     """Raise 401 if HMAC or timestamp invalid.
 

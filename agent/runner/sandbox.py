@@ -6,7 +6,6 @@ The skill folder is mounted read-only. Output is captured from stdout.
 import asyncio
 import json
 import os
-import shlex
 import uuid
 from pathlib import Path
 
